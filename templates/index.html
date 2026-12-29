@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#ffffff">
+    <title>TagMyImage</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/theme-wikimedia-ui.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/codex.style.min.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+    <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+  </head>
+  <body>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="TagMyImage home">
+        <span class="brand-mark" aria-hidden="true">C</span>
+        <span>TagMyImage</span>
+      </a>
+      <div class="account">
+        {% if username %}
+          <span class="signed-in">Signed in as <strong>{{ username }}</strong></span>
+          <form action="{{ url_for('logout') }}" method="post">
+            <button class="cdx-button cdx-button--action-progressive cdx-button--weight-normal" type="submit">Log out</button>
+          </form>
+        {% else %}
+          <a class="cdx-button cdx-button--action-progressive cdx-button--weight-normal" href="{{ url_for('login') }}">Sign in with Wikimedia</a>
+        {% endif %}
+      </div>
+    </header>
+
+    <main>
+      <section class="intro">
+        <div>
+          <p class="eyebrow">A little context goes a long way</p>
+          <h1>Help the world <span>see what’s here.</span></h1>
+          <p class="intro-copy">Add what’s depicted in a Wikimedia Commons photo. Every good tag helps people find and reuse knowledge.</p>
+        </div>
+        <div class="stats" aria-label="Your current game stats">
+          <div class="stat"><span>SESSION SCORE</span><strong id="score">0</strong></div>
+          <div class="stat"><span>STREAK</span><strong><span id="streak">0</span> <small id="multiplier">×1</small></strong></div>
+        </div>
+      </section>
+
+      <section class="game-layout" aria-label="Tag a Commons image">
+        <article class="image-card">
+          <div class="image-toolbar">
+            <span class="image-index"><span class="live-dot"></span> YOUR NEXT CHALLENGE</span>
+            <label class="mode-switch">
+              <span id="mode-label">Demo mode</span>
+              <input id="demo-mode" type="checkbox" {% if demo_mode %}checked{% endif %} aria-label="Demo mode; turn off for live edits">
+              <span class="switch" aria-hidden="true"></span>
+            </label>
+          </div>
+          <div class="photo-frame" id="photo-frame">
+            <div class="photo-placeholder" id="photo-placeholder">
+              <span aria-hidden="true">✦</span>
+              <p>Your next photo is waiting.</p>
+              <button id="start-button" class="cdx-button cdx-button--action-progressive cdx-button--weight-primary">Load a photo</button>
+            </div>
+            <img id="photo" alt="" referrerpolicy="no-referrer" hidden>
+            <div id="loading" class="loading" hidden>Finding a Commons photo…</div>
+          </div>
+          <div class="image-details">
+            <h2 id="image-title">Ready when you are</h2>
+            <p id="image-description" class="description">Choose a photo and add 1–5 things you can identify in it.</p>
+            <div id="image-categories" class="chips" aria-label="Image categories"></div>
+            <a id="commons-link" class="source-link" href="#" target="_blank" rel="noopener noreferrer" hidden>View file on Wikimedia Commons ↗</a>
+          </div>
+        </article>
+
+        <aside class="tag-panel">
+          <div class="panel-heading">
+            <span class="step-number">01</span>
+            <div><h2>What do you see?</h2><p>Search Wikidata and choose up to five tags.</p></div>
+          </div>
+
+          <div class="search-wrap">
+            <label class="field-label" for="tag-search">Depicts (P180)</label>
+            <div class="search-box">
+              <span aria-hidden="true" class="search-icon">⌕</span>
+              <input id="tag-search" type="search" placeholder="Try “temple”, “river”, “person”…" autocomplete="off" aria-controls="search-results" aria-expanded="false">
+              <span class="tag-count" id="tag-count">0/5</span>
+            </div>
+            <ul id="search-results" class="search-results" role="listbox" hidden></ul>
+          </div>
+
+          <div class="selected-area">
+            <p class="field-label">Your tags <span id="selected-hint">· choose at least one</span></p>
+            <div id="selected-tags" class="selected-tags" aria-live="polite">
+              <p class="empty-tags">Your selected concepts will appear here.</p>
+            </div>
+          </div>
+          <p id="notice" class="notice" role="status" aria-live="polite"></p>
+
+          <div class="actions">
+            <button id="save-button" class="cdx-button cdx-button--action-progressive cdx-button--weight-primary button-wide" disabled>Save &amp; Next <span aria-hidden="true">→</span></button>
+            <button id="skip-button" class="cdx-button cdx-button--action-default cdx-button--weight-normal button-wide">Skip this photo <span aria-hidden="true">↗</span></button>
+          </div>
+
+          <div class="game-settings">
+            <div class="setting-field">
+              <label class="field-label" for="category">Photo category</label>
+              <div class="category-controls">
+                <input id="category" type="text" value="{{ default_category }}" autocomplete="off" aria-controls="category-results" aria-expanded="false" aria-autocomplete="list">
+                <button id="change-category" class="cdx-button cdx-button--action-progressive cdx-button--weight-normal" type="button">Use</button>
+              </div>
+              <ul id="category-results" class="category-results" role="listbox" aria-label="Suggested Commons categories" hidden></ul>
+            </div>
+            <div class="setting-field">
+              <label class="field-label" for="language">Search language</label>
+              <select id="language" aria-label="Search language">
+                <option value="en">English</option>
+                <option value="hi">हिन्दी · Hindi</option>
+                <option value="es">Español · Spanish</option>
+                <option value="fr">Français · French</option>
+                <option value="de">Deutsch · German</option>
+                <option value="bn">বাংলা · Bengali</option>
+              </select>
+            </div>
+          </div>
+
+        </aside>
+      </section>
+
+      <section class="leaderboard" aria-labelledby="leaderboard-heading">
+        <div class="leaderboard-title">
+          <span class="leader-icon" aria-hidden="true">✦</span>
+          <div><h2 id="leaderboard-heading">Today’s good doers</h2><p>Points earned today by this community</p></div>
+        </div>
+        <ol id="leaderboard-list" class="leaderboard-list"><li class="leader-empty">Loading today’s leaderboard…</li></ol>
+      </section>
+      <footer><span>Made for curious eyes and a more connected Commons.</span><a href="https://www.wikidata.org/wiki/Property:P180" target="_blank" rel="noopener noreferrer">About depicts (P180) ↗</a></footer>
+    </main>
+  </body>
+</html>
